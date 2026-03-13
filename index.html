@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Jeu Client</title>
+
+<style>
+
+body{
+font-family: Arial;
+text-align:center;
+background:#ffcc00;
+}
+
+#wheel-container{
+position:relative;
+width:300px;
+margin:40px auto;
+}
+
+#arrow{
+font-size:40px;
+position:absolute;
+top:-35px;
+left:50%;
+transform:translateX(-50%);
+z-index:10;
+}
+
+#wheel{
+position:relative;
+width:300px;
+height:300px;
+border-radius:50%;
+border:10px solid black;
+overflow:hidden;
+
+background:conic-gradient(
+blue 0deg 90deg,
+red 90deg 180deg,
+blue 180deg 270deg,
+red 270deg 360deg
+);
+
+transition: transform 3s ease-out;
+}
+
+.label{
+position:absolute;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+font-size:20px;
+font-weight:bold;
+color:white;
+text-shadow:2px 2px 4px rgba(0,0,0,0.8);
+width:90px;
+text-align:center;
+pointer-events:none;
+}
+
+/* Bleu haut droite */
+.blue1{
+transform:translate(40px,-70px);
+}
+
+/* Rouge haut gauche */
+.red1{
+transform:translate(-130px,-70px);
+}
+
+/* Bleu bas gauche */
+.blue2{
+transform:translate(-130px,40px);
+}
+
+/* Rouge bas droite */
+.red2{
+transform:translate(40px,40px);
+}
+
+button{
+padding:15px 30px;
+font-size:18px;
+background:#d60000;
+color:white;
+border:none;
+border-radius:10px;
+cursor:pointer;
+}
+
+button:disabled{
+background:#888;
+cursor:not-allowed;
+}
+
+input{
+padding:12px;
+font-size:18px;
+text-align:center;
+}
+
+#result{
+font-size:28px;
+margin-top:20px;
+font-weight:bold;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>🎉 Jeu Client 🎉</h1>
+<p>Entre ton code ticket</p>
+
+<input id="code" placeholder="Code">
+<br><br>
+
+<button id="playButton" onclick="spin()">Tourner la roue 🎡</button>
+
+<div id="wheel-container">
+
+<div id="arrow">⬇</div>
+
+<div id="wheel">
+
+<div class="label blue1">GAGNÉ</div>
+<div class="label red1">PERDU</div>
+<div class="label blue2">GAGNÉ</div>
+<div class="label red2">PERDU</div>
+
+</div>
+
+</div>
+
+<div id="result"></div>
+
+<script>
+
+let winsLeft = 10;
+let lossesLeft = 90;
+
+let usedCodes = [];
+
+let validCodes = [
+"C8472","A1934","B5821","D7742","F9921","H1843","J6621","K9031","L5512","M4428",
+"N1293","P7731","Q8891","R0042","S3371","T9982","U5529","V1193","W7411","X9924",
+"Y1288","Z6612","A7701","B4419","C8831","D2194","E9901","F6618","G2244","H7712",
+"J3391","K1182","L7783","M2299","N6614","P8892","Q5522","R1144","S9900","T7722",
+"U1188","V3311","W6610","X9941","Y2200","Z7713","A4491","B1189","C7721","D6611",
+"E0032","F4421","G9921","H3382","J6619","K0022","L4499","M7728","N6613","P1181",
+"Q7729","R4422","S1187","T9913","U6633","V1184","W4491","X7720","Y3392","Z1182",
+"A9920","B6615","C7731","D1192","E4427","F8821","G6612","H0039","J4420","K1185",
+"L7739","M6616","N9911","P1180","Q4429","R6617","S7730","T1186","U9919","V4424",
+"W6619","X7734","Y1183","Z6610","A4423","B1188","C7735","D6612","E9902","F1189"
+];
+
+let currentRotation = 0;
+let isSpinning = false;
+
+function spin(){
+
+if(isSpinning) return;
+
+let totalLeft = winsLeft + lossesLeft;
+
+if(totalLeft <= 0){
+document.getElementById("result").innerHTML="⚠️ Jeu terminé";
+return;
+}
+
+let code = document.getElementById("code").value.trim().toUpperCase();
+
+if(!validCodes.includes(code)){
+alert("Code invalide");
+return;
+}
+
+if(usedCodes.includes(code)){
+alert("Ce code a déjà été utilisé");
+return;
+}
+
+usedCodes.push(code);
+
+let wheel = document.getElementById("wheel");
+let button = document.getElementById("playButton");
+
+isSpinning = true;
+button.disabled = true;
+
+let random = Math.random()*totalLeft;
+let win = random < winsLeft;
+
+let targetCenters;
+
+if(win){
+targetCenters=[45,225];
+winsLeft--;
+}else{
+targetCenters=[135,315];
+lossesLeft--;
+}
+
+let selectedCenter = targetCenters[Math.floor(Math.random()*targetCenters.length)];
+
+let finalAngle = 360 - selectedCenter;
+
+currentRotation += 3600 + finalAngle;
+
+wheel.style.transform="rotate("+currentRotation+"deg)";
+
+setTimeout(function(){
+
+if(win){
+
+document.getElementById("result").innerHTML="🔵 GAGNÉ, viens en caisse pour récupérer ton lot.";
+document.getElementById("result").style.color="blue";
+
+}else{
+
+document.getElementById("result").innerHTML="🔴 PERDU";
+document.getElementById("result").style.color="red";
+
+}
+
+isSpinning=false;
+button.disabled=false;
+
+},3000);
+
+}
+
+</script>
+
+</body>
+</html>
